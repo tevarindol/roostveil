@@ -1,0 +1,15 @@
+version: 2
+project_name: roostveil
+dist: target/goreleaser
+
+before:
+  hooks:
+    - cargo horizon-mod build --wasm
+    - cargo horizon-mod check target/horizon-mod/roostveil.hmod --kind mod
+
+builds:
+  - skip: true
+
+release:
+  extra_files:
+    - glob: target/horizon-mod/roostveil.hmod

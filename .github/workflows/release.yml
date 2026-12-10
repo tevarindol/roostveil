@@ -1,4 +1,4 @@
-name: Release Build
+name: Release
 
 on:
   push:
@@ -12,11 +12,13 @@ jobs:
     name: Run CI checks
     uses: ./.github/workflows/ci.yml
 
-  build:
-    name: Build the WebAssembly release package
+  release:
+    name: Build and publish the Roostveil release
     needs: lint
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     env:
       HORIZON_SDK_BASE: https://dl.playhorizon.dev
     steps:
@@ -24,6 +26,7 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
@@ -45,15 +48,10 @@ jobs:
           git: https://github.com/horizon-rust/horizon
           rev: 11cd4438f756aa5ed1fb90802dfde0cf7a9e38be
 
-      - name: Build the Roostveil package
-        run: cargo horizon-mod build --wasm
-
-      - name: Validate the Roostveil package
-        run: cargo horizon-mod check target/horizon-mod/roostveil.hmod --kind mod
-
-      - name: Upload the Roostveil release artifact
-        uses: actions/upload-artifact@v7.0.2
+      - name: Build and publish with GoReleaser
+        uses: goreleaser/goreleaser-action@v7.3.0
         with:
-          name: roostveil
-          path: target/horizon-mod/roostveil.hmod
-          if-no-files-found: error
+          version: v2.20.6
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
