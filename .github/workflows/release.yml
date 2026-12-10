@@ -1,0 +1,59 @@
+name: Release Build
+
+on:
+  push:
+    tags: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Run CI checks
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build the WebAssembly release package
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HORIZON_SDK_BASE: https://dl.playhorizon.dev
+    steps:
+      - name: Check out release sources
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/rustfmt.toml
+
+      - name: Install the Rust toolchain for WebAssembly
+        uses: actions-rust-lang/setup-rust-toolchain@v2.0.1
+        with:
+          toolchain: '1.99.1'
+          components: rust-src
+          target: wasm32-unknown-unknown
+          cache: false
+          build-warnings: ''
+
+      - name: Install the Horizon mod CLI
+        uses: taiki-e/cache-cargo-install-action@v3.0.8
+        with:
+          tool: cargo-horizon-mod
+          git: https://github.com/horizon-rust/horizon
+          rev: 11cd4438f756aa5ed1fb90802dfde0cf7a9e38be
+
+      - name: Build the Roostveil package
+        run: cargo horizon-mod build --wasm
+
+      - name: Validate the Roostveil package
+        run: cargo horizon-mod check target/horizon-mod/roostveil.hmod --kind mod
+
+      - name: Upload the Roostveil release artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: roostveil
+          path: target/horizon-mod/roostveil.hmod
+          if-no-files-found: error

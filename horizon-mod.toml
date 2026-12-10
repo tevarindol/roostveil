@@ -1,0 +1,12 @@
+id = "roostveil"
+name = "Roostveil"
+version = "0.1.0"
+description = "Skips rendering bats and their shadows."
+license = "MIT OR Apache-2.0"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "5a2f96b492464be4976527fded1b98eaec7f049b66f6654992e842517089dfb430cfe7bb222d12977fcb9fea72f3da3a09390a56f826c3c81324f046461f92d7"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
